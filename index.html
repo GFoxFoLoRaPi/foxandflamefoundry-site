@@ -1,0 +1,280 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fox &amp; Flame Foundry — Under Reconstruction</title>
+  <style>
+    :root {
+      --bg: #090808;
+      --iron: #171413;
+      --ember: #ff5500;
+      --molten: #ffb703;
+      --whitehot: #fff3b0;
+      --text: #f3ede6;
+      --muted: #9e948c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: radial-gradient(circle at 50% 85%, #241007 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow: hidden;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .overlay {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      background: radial-gradient(circle at 50% 50%, rgba(9,8,8,0.25) 0%, rgba(9,8,8,0.78) 100%);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.95rem;
+      border: 1px solid rgba(255, 85, 0, 0.45);
+      background: rgba(23, 20, 19, 0.85);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--molten);
+      margin-bottom: 1.5rem;
+      box-shadow: 0 0 24px rgba(255, 85, 0, 0.25);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ember);
+      box-shadow: 0 0 10px var(--ember), 0 0 20px var(--molten);
+      animation: pulse 1.6s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.65; }
+    }
+    h1 {
+      font-size: clamp(2.1rem, 5vw, 4.1rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.08;
+      text-shadow: 0 4px 30px rgba(255, 85, 0, 0.35);
+      margin-bottom: 1rem;
+    }
+    h1 span {
+      background: linear-gradient(180deg, var(--whitehot) 0%, var(--molten) 48%, var(--ember) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    p {
+      max-width: 540px;
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      justify-content: center;
+    }
+    a.btn {
+      text-decoration: none;
+      padding: 0.75rem 1.35rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      transition: all 0.2s ease;
+    }
+    a.primary {
+      background: linear-gradient(135deg, #ff5500, #d93800);
+      color: #fff;
+      border: 1px solid #ff7b00;
+      box-shadow: 0 0 25px rgba(255, 85, 0, 0.35);
+    }
+    a.primary:hover { transform: translateY(-2px); box-shadow: 0 0 35px rgba(255, 140, 0, 0.55); }
+    a.ghost {
+      background: rgba(23, 20, 19, 0.85);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    a.ghost:hover { border-color: var(--molten); color: var(--molten); }
+    footer {
+      position: fixed;
+      bottom: 1.25rem;
+      width: 100%;
+      text-align: center;
+      z-index: 2;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      color: rgba(158, 148, 140, 0.65);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="forge"></canvas>
+  <main class="overlay">
+    <div class="badge"><span class="dot"></span> Coal Forge Lit &middot; Rebuilding</div>
+    <h1>Fox &amp; Flame <span>Foundry</span></h1>
+    <p>The shop is under active reconstruction. New 3D spatial assets, metalwork, and digital tools are currently in the crucible.</p>
+    <div class="links">
+      <a class="btn primary" href="mailto:gfox8408@https://gmail.com">Contact the Shop</a>
+      <a class="btn ghost" href="https://garrettellisfox.com">Spatial &amp; Systems Studio &rarr;</a>
+    </div>
+  </main>
+  <footer>&copy; 2026 FOX &amp; FLAME FOUNDRY &middot; MARYLAND, USA</footer>
+
+  <script>
+    const c = document.getElementById('forge');
+    const ctx = c.getContext('2d');
+    let w, h, embers = [], smoke = [], sparks = [];
+
+    function resize() {
+      w = c.width = window.innerWidth;
+      h = c.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    for (let i = 0; i < 95; i++) {
+      embers.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.4 + 0.7,
+        vy: -(Math.random() * 1.4 + 0.4),
+        vx: (Math.random() - 0.5) * 0.6,
+        alpha: Math.random() * 0.8 + 0.2
+      });
+    }
+    for (let i = 0; i < 28; i++) {
+      smoke.push({
+        x: w * 0.5 + (Math.random() - 0.5) * 280,
+        y: h * 0.82 + Math.random() * 120,
+        r: Math.random() * 70 + 40,
+        vy: -(Math.random() * 0.45 + 0.15),
+        vx: (Math.random() - 0.5) * 0.35,
+        alpha: Math.random() * 0.08 + 0.02
+      });
+    }
+
+    function drawPour() {
+      const pourX = w * 0.5;
+      const topY = h * 0.68;
+      const moldY = h * 0.88;
+      const moldW = Math.min(340, w * 0.55);
+
+      // Ambient forge glow
+      const glow = ctx.createRadialGradient(pourX, moldY, 10, pourX, moldY, moldW * 1.15);
+      glow.addColorStop(0, 'rgba(255, 140, 0, 0.32)');
+      glow.addColorStop(0.5, 'rgba(255, 65, 0, 0.12)');
+      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      // Molten stream pouring into mold
+      const streamGrad = ctx.createLinearGradient(pourX, topY, pourX, moldY);
+      streamGrad.addColorStop(0, 'rgba(255, 243, 176, 0.95)');
+      streamGrad.addColorStop(0.5, 'rgba(255, 183, 3, 0.9)');
+      streamGrad.addColorStop(1, 'rgba(255, 85, 0, 0.95)');
+      ctx.strokeStyle = streamGrad;
+      ctx.lineWidth = 7 + Math.sin(Date.now() * 0.015) * 2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pourX - 18, topY);
+      ctx.quadraticCurveTo(pourX - 4, (topY + moldY) * 0.5, pourX, moldY);
+      ctx.stroke();
+
+      // Cast iron mold & glowing molten pool
+      ctx.fillStyle = '#141110';
+      ctx.beginPath();
+      ctx.roundRect(pourX - moldW / 2, moldY, moldW, 26, 6);
+      ctx.fill();
+
+      const poolGrad = ctx.createLinearGradient(pourX - moldW / 2, moldY, pourX + moldW / 2, moldY);
+      poolGrad.addColorStop(0, '#ff4500');
+      poolGrad.addColorStop(0.5, '#fff3b0');
+      poolGrad.addColorStop(1, '#ff4500');
+      ctx.fillStyle = poolGrad;
+      ctx.fillRect(pourX - moldW * 0.44, moldY + 3, moldW * 0.88, 7);
+
+      // Splash sparks at pour impact
+      if (Math.random() < 0.65) {
+        sparks.push({
+          x: pourX,
+          y: moldY,
+          vx: (Math.random() - 0.5) * 5.5,
+          vy: -(Math.random() * 4.5 + 1.5),
+          life: 1
+        });
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, w, h);
+
+      // Rising forge smoke
+      smoke.forEach(s => {
+        s.x += s.vx;
+        s.y += s.vy;
+        if (s.y + s.r < 0) {
+          s.y = h * 0.92;
+          s.x = w * 0.5 + (Math.random() - 0.5) * 260;
+        }
+        const g = ctx.createRadialGradient(s.x, s.y, 5, s.x, s.y, s.r);
+        g.addColorStop(0, `rgba(95, 85, 80, ${s.alpha})`);
+        g.addColorStop(1, 'rgba(20, 18, 18, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      drawPour();
+
+      // Splash sparks
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.18;
+        sp.life -= 0.03;
+        if (sp.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.fillStyle = `rgba(255, 220, 120, ${sp.life})`;
+        ctx.fillRect(sp.x, sp.y, 2.5, 2.5);
+      }
+
+      // Floating embers
+      embers.forEach(e => {
+        e.x += e.vx + Math.sin(Date.now() * 0.002 + e.y * 0.02) * 0.25;
+        e.y += e.vy;
+        if (e.y < -10) { e.y = h + 10; e.x = Math.random() * w; }
+        ctx.fillStyle = `rgba(255, ${Math.floor(90 + Math.random() * 90)}, 10, ${e.alpha})`;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
